@@ -1,0 +1,700 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ouom · 新标签页</title>
+<style>
+  :root {
+    --glass: rgba(255,255,255,.085);
+    --glass-strong: rgba(255,255,255,.14);
+    --glass-line: rgba(255,255,255,.14);
+    --glass-line-strong: rgba(255,255,255,.24);
+    --white: #fff;
+    --sub: rgba(255,255,255,.68);
+    --dim: rgba(255,255,255,.46);
+    --radius: 18px;
+    --ink: #1b2434; --muted: #6b7688; --line: #e3e8f0; --accent: #3b7cf6; --surface: #fff;
+    --shadow-card: 0 16px 40px rgba(0,0,0,.16), inset 0 1px 0 rgba(255,255,255,.10);
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0; color: var(--white); overflow: hidden;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "Helvetica Neue", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  button, input, select { font-family: inherit; }
+
+  /* ---------- 壁纸 ---------- */
+  .wallpaper { position: fixed; inset: 0; z-index: 0; background-size: cover; background-position: center; transition: background .45s ease; }
+  .wallpaper::before {
+    content: ''; position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(70% 46% at 50% 0%, rgba(255,255,255,.10), transparent 72%);
+  }
+  .wallpaper::after {
+    content: ''; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(180deg, rgba(4,8,22,.30) 0%, rgba(4,8,22,.02) 26%, rgba(4,8,22,.04) 62%, rgba(4,8,22,.42) 100%);
+  }
+  .wp-0 { background: radial-gradient(900px 600px at 82% 6%, rgba(255,163,102,.55), transparent 60%), radial-gradient(800px 560px at 10% 90%, rgba(236,94,120,.42), transparent 58%), linear-gradient(155deg, #241b3d, #4a2c5a 48%, #8a4a4a); }
+  .wp-1 { background: radial-gradient(980px 640px at 82% 4%, rgba(94,134,255,.55), transparent 60%), radial-gradient(820px 620px at 8% 92%, rgba(126,74,224,.50), transparent 58%), linear-gradient(160deg, #0a1028, #121a3d 48%, #1b2856); }
+  .wp-2 { background: radial-gradient(900px 600px at 18% 12%, rgba(72,208,196,.42), transparent 58%), radial-gradient(800px 560px at 88% 86%, rgba(46,130,150,.40), transparent 56%), linear-gradient(155deg, #06222b, #0c3a44 52%, #155a60); }
+  .wp-3 { background: radial-gradient(900px 600px at 78% 82%, rgba(255,150,110,.45), transparent 58%), radial-gradient(800px 560px at 14% 10%, rgba(96,84,208,.45), transparent 56%), linear-gradient(155deg, #120f2c, #23204c 50%, #47306b); }
+  .wp-4 { background: radial-gradient(900px 600px at 22% 18%, rgba(255,224,150,.42), transparent 58%), radial-gradient(820px 580px at 80% 86%, rgba(74,130,88,.50), transparent 56%), linear-gradient(160deg, #1b2418, #34432a 55%, #5d6e44); }
+  .wp-5 { background: radial-gradient(900px 620px at 74% 16%, rgba(255,158,196,.42), transparent 58%), radial-gradient(800px 560px at 16% 88%, rgba(102,84,214,.46), transparent 56%), linear-gradient(155deg, #1a1534, #3a2a62 52%, #6d4a86); }
+  .wp-6 { background: radial-gradient(900px 600px at 14% 16%, rgba(120,178,255,.46), transparent 58%), radial-gradient(820px 600px at 86% 90%, rgba(38,90,160,.52), transparent 56%), linear-gradient(165deg, #07101f, #10294a 55%, #1e4a72); }
+  .wp-7 { background: linear-gradient(160deg, #0c101a, #1d2436 48%, #33415c); }
+  .wp-8 { background: radial-gradient(900px 600px at 20% 16%, rgba(126,160,220,.36), transparent 58%), linear-gradient(160deg, #101827, #1c2a44 52%, #33496c); }
+
+  /* ---------- 整体布局 ---------- */
+  .shell { position: relative; z-index: 1; height: 100vh; display: flex; }
+  .rail {
+    width: 72px; flex: 0 0 72px; padding: 18px 8px; display: flex; flex-direction: column; align-items: center; gap: 6px;
+    background: rgba(8,12,30,.38); backdrop-filter: blur(26px) saturate(150%);
+    border-right: 1px solid rgba(255,255,255,.08);
+  }
+  .rail .logo {
+    width: 38px; height: 38px; margin-bottom: 14px; border-radius: 12px;
+    background: linear-gradient(160deg, #ffffff, #dbe6ff); color: #16264d;
+    display: grid; place-items: center; font-weight: 800; font-size: 17px;
+    box-shadow: 0 8px 22px rgba(0,0,0,.28), inset 0 1px 0 #fff;
+  }
+  .rail button {
+    width: 54px; border: 0; background: transparent; color: var(--sub);
+    border-radius: 12px; padding: 8px 2px 7px; cursor: pointer; text-align: center;
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    transition: background .18s ease, color .18s ease, transform .18s ease;
+  }
+  .rail button svg { width: 19px; height: 19px; display: block; }
+  .rail button:hover { background: rgba(255,255,255,.10); color: #fff; transform: translateY(-1px); }
+  .rail button.is-current { background: rgba(255,255,255,.12); color: #fff; }
+  .rail button .lbl { display: block; font-size: 10px; letter-spacing: .04em; line-height: 1; }
+  .rail .spacer { flex: 1; }
+
+  .stage { flex: 1; min-width: 0; overflow-y: auto; padding: 28px 38px 36px; }
+  .stage::-webkit-scrollbar { width: 8px; }
+  .stage::-webkit-scrollbar-thumb { background: rgba(255,255,255,.16); border-radius: 4px; }
+  .stage::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,.26); }
+  .stage-inner { max-width: 1320px; margin: 0 auto; }
+
+  /* ---------- 顶栏 ---------- */
+  .topbar { display: flex; align-items: center; gap: 22px; margin-bottom: 30px; }
+  .clock-wrap { min-width: 176px; }
+  .clock-wrap .date { font-size: 11.5px; letter-spacing: .08em; color: var(--sub); text-transform: uppercase; margin-bottom: 6px; }
+  .clock { font-size: 58px; font-weight: 200; letter-spacing: -.035em; line-height: .95; font-variant-numeric: tabular-nums; text-shadow: 0 4px 28px rgba(0,0,0,.26); }
+  .search {
+    flex: 1; max-width: 660px; display: flex; align-items: center; gap: 8px;
+    height: 46px; padding: 0 6px 0 16px; border-radius: 999px;
+    background: rgba(255,255,255,.11); border: 1px solid rgba(255,255,255,.16);
+    backdrop-filter: blur(24px) saturate(150%);
+    box-shadow: 0 12px 34px rgba(0,0,0,.18), inset 0 1px 0 rgba(255,255,255,.14);
+    transition: background .2s ease, border-color .2s ease, box-shadow .2s ease;
+  }
+  .search:focus-within { background: rgba(255,255,255,.16); border-color: rgba(255,255,255,.34); box-shadow: 0 14px 40px rgba(0,0,0,.22), 0 0 0 3px rgba(120,160,255,.20); }
+  .search .search-ico { width: 17px; height: 17px; color: var(--sub); flex: 0 0 17px; }
+  .search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: #fff; font-size: 13.5px; padding: 0; }
+  .search input::placeholder { color: rgba(255,255,255,.52); }
+  .search button {
+    border: 0; cursor: pointer; height: 34px; padding: 0 15px; border-radius: 999px;
+    background: rgba(255,255,255,.92); color: #16264d; font-size: 12.5px; font-weight: 600;
+    display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+    box-shadow: 0 4px 14px rgba(0,0,0,.18); transition: transform .16s ease, background .16s ease;
+  }
+  .search button:hover { background: #fff; transform: translateY(-1px); }
+  .search button .kbd { font-size: 11px; opacity: .55; font-weight: 500; }
+  .top-actions { margin-left: auto; display: flex; gap: 8px; }
+  .top-actions button {
+    width: 38px; height: 38px; border-radius: 50%; cursor: pointer;
+    border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.09); color: var(--sub);
+    display: grid; place-items: center; backdrop-filter: blur(18px);
+    transition: background .18s ease, color .18s ease, transform .18s ease;
+  }
+  .top-actions button svg { width: 17px; height: 17px; }
+  .top-actions button:hover { background: rgba(255,255,255,.18); color: #fff; transform: translateY(-1px); }
+
+  /* ---------- 分组标题 ---------- */
+  .section-head { display: flex; align-items: baseline; gap: 10px; margin: 0 0 12px; }
+  .section-head h2 { font-size: 14px; margin: 0; font-weight: 650; letter-spacing: .01em; }
+  .section-head span { font-size: 11.5px; color: var(--dim); }
+  .section-head .action {
+    margin-left: auto; font-size: 11.5px; color: var(--sub); cursor: pointer;
+    background: rgba(255,255,255,.08); border: 1px solid var(--glass-line); border-radius: 999px; padding: 5px 12px;
+    transition: background .18s ease, color .18s ease;
+  }
+  .section-head .action:hover { background: rgba(255,255,255,.16); color: #fff; }
+
+  /* ---------- 首要能力 ---------- */
+  .primary-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; margin-bottom: 28px; }
+  @media (max-width: 1120px) { .primary-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .primary-card {
+    border: 1px solid var(--glass-line); background: var(--glass);
+    backdrop-filter: blur(22px) saturate(140%); border-radius: var(--radius);
+    padding: 17px 10px 15px; text-align: center; color: #fff; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center;
+    box-shadow: var(--shadow-card);
+    transition: transform .22s cubic-bezier(.2,.8,.3,1), background .2s ease, border-color .2s ease;
+  }
+  .primary-card:hover { transform: translateY(-3px); background: var(--glass-strong); border-color: var(--glass-line-strong); }
+  .primary-card:active { transform: translateY(-1px) scale(.995); }
+  .primary-card .glyph {
+    width: 44px; height: 44px; margin: 0 auto 10px; border-radius: 13px;
+    display: grid; place-items: center; font-size: 15px; font-weight: 700; color: #fff;
+    box-shadow: 0 8px 20px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.28);
+  }
+  .primary-card .name { font-size: 12.5px; font-weight: 600; letter-spacing: .01em; }
+  .primary-card .desc { font-size: 10.5px; color: var(--sub); margin-top: 4px; }
+  .g-ai { background: linear-gradient(145deg, #5b7cfa, #a066f5); }
+  .g-study { background: linear-gradient(145deg, #25a888, #4cc9ad); }
+  .g-doc { background: linear-gradient(145deg, #3981d8, #66acef); }
+  .g-sheet { background: linear-gradient(145deg, #2c9a5f, #66cc8d); }
+  .g-slide { background: linear-gradient(145deg, #de843f, #f3b568); }
+  .g-pdf { background: linear-gradient(145deg, #d2525f, #ef8b92); }
+
+  /* ---------- 小组件 ---------- */
+  .widgets { display: grid; grid-template-columns: 1.25fr 1.25fr 1fr; gap: 12px; margin-bottom: 28px; }
+  @media (max-width: 1180px) { .widgets { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 820px) { .widgets { grid-template-columns: 1fr; } }
+  .widget {
+    border: 1px solid var(--glass-line); background: var(--glass);
+    backdrop-filter: blur(22px) saturate(140%); border-radius: var(--radius);
+    padding: 16px 17px 15px; min-height: 142px; box-shadow: var(--shadow-card);
+  }
+  .widget h3 { font-size: 12.5px; margin: 0 0 12px; font-weight: 650; display: flex; align-items: center; gap: 8px; }
+  .widget h3 .tag {
+    font-size: 9.5px; font-weight: 550; color: var(--sub); letter-spacing: .02em;
+    background: rgba(255,255,255,.09); border: 1px solid var(--glass-line);
+    border-radius: 999px; padding: 2px 8px;
+  }
+  .widget .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .widget .cell { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.06); border-radius: 11px; padding: 9px 10px; }
+  .widget .cell .k { font-size: 10px; color: var(--sub); letter-spacing: .02em; }
+  .widget .cell .v { font-size: 22px; font-weight: 650; margin-top: 3px; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+  .widget .line { font-size: 11.5px; color: var(--sub); line-height: 1.75; }
+  .widget .line b { color: #fff; font-weight: 600; }
+  .widget .cta {
+    margin-top: 12px; border: 1px solid var(--glass-line); background: rgba(255,255,255,.09);
+    color: #fff; border-radius: 999px; padding: 6px 12px; font-size: 11px; cursor: pointer;
+    transition: background .18s ease, transform .18s ease;
+  }
+  .widget .cta:hover { background: rgba(255,255,255,.18); transform: translateY(-1px); }
+  .widget .cta .kbd { opacity: .55; font-size: 10px; margin-left: 3px; }
+
+  /* ---------- 常用网址 ---------- */
+  .shortcuts { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 12px; }
+  .shortcut {
+    border: 1px solid var(--glass-line); background: var(--glass);
+    backdrop-filter: blur(18px) saturate(140%); border-radius: 16px;
+    padding: 14px 6px 11px; text-align: center; color: #fff; cursor: pointer; position: relative;
+    box-shadow: 0 10px 26px rgba(0,0,0,.12), inset 0 1px 0 rgba(255,255,255,.08);
+    transition: transform .2s ease, background .2s ease, border-color .2s ease;
+  }
+  .shortcut:hover { transform: translateY(-2px); background: var(--glass-strong); border-color: var(--glass-line-strong); }
+  .shortcut .mark {
+    width: 42px; height: 42px; margin: 0 auto 8px; border-radius: 13px;
+    background: linear-gradient(160deg, #ffffff, #e6edfb); color: #1b355e;
+    display: grid; place-items: center; font-size: 15px; font-weight: 750;
+    box-shadow: 0 5px 14px rgba(0,0,0,.18), inset 0 1px 0 #fff;
+  }
+  .shortcut .name { font-size: 11.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: rgba(255,255,255,.88); }
+  .shortcut .del { position: absolute; top: 5px; right: 7px; font-size: 12px; color: rgba(255,255,255,.72); border: 0; background: transparent; cursor: pointer; display: none; }
+  .shortcut:hover .del { display: block; }
+  .footer { text-align: center; font-size: 11px; color: var(--dim); margin-top: 30px; letter-spacing: .03em; }
+
+  /* ---------- 设置中心 ---------- */
+  .overlay { position: fixed; inset: 0; z-index: 50; background: rgba(6,10,24,.50); backdrop-filter: blur(8px); display: grid; place-items: center; padding: 24px; }
+  .overlay[hidden] { display: none; }
+  .settings {
+    width: min(900px, 94vw); height: min(600px, 86vh); color: var(--ink);
+    background: rgba(246,248,253,.97); border-radius: 18px;
+    box-shadow: 0 40px 100px rgba(4,10,26,.5), inset 0 0 0 1px rgba(255,255,255,.6);
+    display: flex; overflow: hidden;
+  }
+  .settings aside { width: 214px; flex: 0 0 214px; background: rgba(234,239,249,.92); border-right: 1px solid var(--line); padding: 22px 12px; }
+  .settings aside h3 { font-size: 12px; letter-spacing: .08em; color: var(--muted); margin: 0 0 14px 12px; }
+  .settings aside button {
+    display: block; width: 100%; text-align: left; border: 0; background: transparent; color: #45536b;
+    border-radius: 9px; padding: 9px 12px; font-size: 12.5px; cursor: pointer; margin-bottom: 4px;
+  }
+  .settings aside button:hover { background: rgba(255,255,255,.6); }
+  .settings aside button.active { background: #fff; color: var(--accent); font-weight: 600; box-shadow: 0 1px 4px rgba(20,50,90,.10); }
+  .settings .content { flex: 1; min-width: 0; padding: 22px 26px; overflow-y: auto; position: relative; }
+  .settings .content h2 { font-size: 15px; margin: 0 0 14px; font-weight: 650; }
+  .settings .close { position: absolute; right: 16px; top: 14px; width: 28px; height: 28px; border: 0; border-radius: 50%; background: rgba(20,30,50,.06); color: var(--muted); font-size: 16px; cursor: pointer; }
+  .settings .close:hover { background: rgba(20,30,50,.12); color: var(--ink); }
+  .tabs { display: flex; gap: 6px; border-bottom: 1px solid var(--line); padding-bottom: 10px; margin-bottom: 16px; }
+  .tabs button { border: 0; background: transparent; color: var(--muted); font-size: 12px; padding: 6px 11px; border-radius: 999px; cursor: pointer; }
+  .tabs button.active { color: var(--accent); background: #e6f0fd; font-weight: 600; }
+  .thumbs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .thumb { height: 104px; border-radius: 12px; border: 2px solid transparent; cursor: pointer; position: relative; overflow: hidden; background-size: cover; background-position: center; }
+  .thumb.selected { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(59,124,246,.18); }
+  .thumb .check { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); width: 26px; height: 26px; border-radius: 50%; background: var(--accent); color: #fff; display: none; place-items: center; font-size: 14px; box-shadow: 0 4px 12px rgba(0,0,0,.25); }
+  .thumb.selected .check { display: grid; }
+  .form-row { display: flex; gap: 8px; margin: 10px 0; flex-wrap: wrap; }
+  .form-row input { flex: 1 1 160px; padding: 9px 12px; border-radius: 9px; border: 1px solid var(--line); outline: 0; font-size: 12.5px; background: #fff; color: var(--ink); }
+  .form-row input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(59,124,246,.12); }
+  .btn { border: 1px solid var(--line); background: #fff; border-radius: 9px; padding: 8px 14px; font-size: 12.5px; cursor: pointer; color: var(--ink); }
+  .btn:hover { border-color: #cfd8e6; }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn.primary:hover { background: #2f6fe6; }
+  .hint { font-size: 12px; color: var(--muted); line-height: 1.8; }
+  .list { margin-top: 12px; }
+  .list .item { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 12.5px; }
+  .list .item .grow { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .list .item button { border: 0; background: transparent; color: var(--muted); cursor: pointer; }
+  .toast {
+    position: fixed; right: 22px; bottom: 22px; z-index: 70; color: #fff;
+    background: rgba(14,22,44,.92); backdrop-filter: blur(14px);
+    padding: 10px 16px; border-radius: 999px; font-size: 12.5px;
+    box-shadow: 0 14px 34px rgba(0,0,0,.3); border: 1px solid rgba(255,255,255,.10);
+    opacity: 0; transform: translateY(8px); pointer-events: none; transition: all .22s ease;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  @media (max-width: 900px) {
+    .stage { padding: 22px 22px 30px; }
+    .topbar { flex-wrap: wrap; }
+    .search { order: 3; flex-basis: 100%; max-width: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="wallpaper wp-1" id="wallpaper"></div>
+
+<div class="shell">
+  <aside class="rail">
+    <div class="logo">o</div>
+    <button class="is-current" data-open="ouom://app/newtab/" title="主页">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4.5v-5.5h-5V21H5a1 1 0 0 1-1-1z"/></svg>
+      <span class="lbl">主页</span>
+    </button>
+    <button data-open="ouom://app/study/" title="学习工作台">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5.5A2.5 2.5 0 0 1 7.5 3H20v15H7.5A2.5 2.5 0 0 0 5 20.5z"/><path d="M5 5.5v15M9 7.5h7M9 11h5"/></svg>
+      <span class="lbl">学习</span>
+    </button>
+    <button data-open="ouom://app/ai/" title="AI 助手">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M11 3.5l1.8 4.7L17.5 10l-4.7 1.8L11 16.5l-1.8-4.7L4.5 10l4.7-1.8z"/><path d="M18.5 15l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></svg>
+      <span class="lbl">AI</span>
+    </button>
+    <button data-open="ouom://app/office/doc/" title="办公套件">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="1.6"/><rect x="13" y="4" width="7" height="7" rx="1.6"/><rect x="4" y="13" width="7" height="7" rx="1.6"/><rect x="13" y="13" width="7" height="7" rx="1.6"/></svg>
+      <span class="lbl">办公</span>
+    </button>
+    <button data-open="__history__" title="收藏与历史">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg>
+      <span class="lbl">收藏</span>
+    </button>
+    <div class="spacer"></div>
+    <button id="railSettings" title="设置中心">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M2.5 12h3M18.5 12h3M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/></svg>
+      <span class="lbl">设置</span>
+    </button>
+  </aside>
+
+  <main class="stage">
+    <div class="stage-inner">
+      <header class="topbar">
+        <div class="clock-wrap"><div class="date" id="date">—</div><div class="clock" id="clock">--:--</div></div>
+        <div class="search">
+          <svg class="search-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+          <input id="query" placeholder="搜索或输入网址…" autocomplete="off" spellcheck="false">
+          <button id="go" title="回车前往">前往 <span class="kbd">↵</span></button>
+        </div>
+        <div class="top-actions">
+          <button id="refreshBtn" title="刷新概览" aria-label="刷新概览">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4.5V11h-6.5"/></svg>
+          </button>
+          <button id="settingsBtn" title="设置中心" aria-label="设置中心">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M2.5 12h3M18.5 12h3M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="section-head"><h2>ouom 能力</h2><span>首要入口 · 全部在本机可用</span></div>
+      <div class="primary-grid" id="primaryGrid"></div>
+
+      <div class="section-head"><h2>今日概览</h2><span>由原生桥实时读取</span></div>
+      <div class="widgets">
+        <section class="widget">
+          <h3>学习工作台 <span class="tag">ouom.study.v2</span></h3>
+          <div class="grid3">
+            <div class="cell"><div class="k">题库总数</div><div class="v" id="sProblems">—</div></div>
+            <div class="cell"><div class="k">今日待复习</div><div class="v" id="sDue">—</div></div>
+            <div class="cell"><div class="k">总正确率</div><div class="v" id="sAccuracy">—</div></div>
+          </div>
+          <button class="cta" id="openStudy">打开学习工作台 <span class="kbd">⇧⌘L</span></button>
+        </section>
+        <section class="widget">
+          <h3>本地小模型 <span class="tag" id="mlVersion">ouom.ml.v1</span></h3>
+          <div class="grid3">
+            <div class="cell"><div class="k">语料文档</div><div class="v" id="mCorpus">—</div></div>
+            <div class="cell"><div class="k">题目语料</div><div class="v" id="mProblems">—</div></div>
+            <div class="cell"><div class="k">意图样本</div><div class="v" id="mSamples">—</div></div>
+          </div>
+          <div class="line" id="mAlgorithms">正在读取模型状态…</div>
+        </section>
+        <section class="widget">
+          <h3>浏览器状态 <span class="tag">本机</span></h3>
+          <div class="line">标签页：<b id="bTabs">—</b></div>
+          <div class="line">已注册能力：<b id="bCaps">—</b></div>
+          <div class="line">应用版本：<b id="bVersion">—</b></div>
+          <div class="line" id="bBridge">正在连接 ouom 内核…</div>
+          <button class="cta" id="openAI">打开 AI 助手</button>
+        </section>
+      </div>
+
+      <div class="section-head"><h2>常用网址</h2><span>点击在当前标签打开</span><button class="action" id="addShortcut">＋ 添加网址</button></div>
+      <div class="shortcuts" id="shortcuts"></div>
+      <div class="footer" id="footerNote">ouom · observable universe on mac · 数据全部保存在本机，不向外部发送</div>
+    </div>
+  </main>
+</div>
+
+<div class="overlay" id="overlay" hidden>
+  <div class="settings">
+    <aside>
+      <h3>设置中心</h3>
+      <button data-panel="wallpaper" class="active">壁纸设置</button>
+      <button data-panel="shortcuts">添加网址导航</button>
+      <button data-panel="widgets">小组件</button>
+      <button data-panel="general">通用</button>
+      <button data-panel="about">关于</button>
+    </aside>
+    <div class="content">
+      <button class="close" id="closeSettings">×</button>
+      <section data-settings="wallpaper">
+        <h2>壁纸设置</h2>
+        <div class="tabs" id="wallpaperTabs">
+          <button data-mode="static" class="active">静态壁纸</button>
+          <button data-mode="daily">每日壁纸</button>
+          <button data-mode="custom">自定义壁纸</button>
+          <button data-mode="solid">纯色背景</button>
+        </div>
+        <div class="thumbs" id="thumbs"></div>
+        <div id="customArea" style="display:none;margin-top:14px">
+          <div class="hint">选择本机图片文件后，图片会以 data URL 形式保存在本机浏览器中，不会上传到任何服务器。本页面不向外部网络发送数据。</div>
+          <div class="form-row"><button class="btn" id="chooseImage">选择图片…</button><button class="btn" id="clearImage">恢复默认壁纸</button></div>
+        </div>
+        <div id="solidArea" style="display:none;margin-top:14px">
+          <div class="form-row"><input id="solidColor" placeholder="#1b355e" value="#1b355e"><button class="btn primary" id="applySolid">应用纯色</button></div>
+        </div>
+        <div class="form-row" style="margin-top:14px"><button class="btn primary" id="saveSettings">保存并关闭</button></div>
+      </section>
+      <section data-settings="shortcuts" hidden>
+        <h2>添加网址导航</h2>
+        <div class="hint">网址导航保存在本机，点击后由 ouom 原生发起导航。</div>
+        <div class="form-row"><input id="siteName" placeholder="名称，例如 腾讯文档"><input id="siteUrl" placeholder="https://…"></div>
+        <div class="form-row"><button class="btn primary" id="addSite">添加</button></div>
+        <div class="list" id="siteList"></div>
+      </section>
+      <section data-settings="widgets" hidden>
+        <h2>小组件</h2>
+        <div class="hint">新标签页展示三个小组件：学习工作台、本地小模型、浏览器状态。数据来自 <code>system.dashboard</code>，一次桥调用聚合能力数、标签数、学习概览与模型状态。所有小组件均不联网。</div>
+        <div class="list" id="widgetList"></div>
+      </section>
+      <section data-settings="general" hidden>
+        <h2>通用</h2>
+        <div class="hint">顶部搜索框由原生地址栏解析：输入网址直接导航，输入关键词交由默认搜索处理。<br>外部网页默认强制直连（可在设置 → 网络切换为系统代理），页面内不发起 fetch。<br>快捷键：⇧⌘L 学习工作台、⌃⌘L 从剪贴板导入题目、⌃⌘P 复制采集提示词、⌘Y 历史与收藏。</div>
+      </section>
+      <section data-settings="about" hidden>
+        <h2>关于</h2>
+        <div class="hint" id="aboutText">ouom · observable universe on mac<br>新标签页由 apple-pc.github.io/ouom/newpage 托管，离线时自动使用本地内置版本。<br>WebKit 外壳自研 · 原生 Swift · Swift 6 严格并发<br>设备端小模型与学习助手共享同一份可训练状态。</div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  'use strict';
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var KEY = 'ouom.newtab.v2';
+  var PAGE_VERSION = 'ouom.newpage.v2';
+  var WALLPAPERS = 9;
+  var DEFAULT_SITES = [
+    { name: 'Apple', url: 'https://www.apple.com/', mark: 'A' },
+    { name: '哔哩哔哩', url: 'https://www.bilibili.com/', mark: 'B' },
+    { name: '知乎', url: 'https://www.zhihu.com/', mark: '知' },
+    { name: 'GitHub', url: 'https://github.com/', mark: 'G' },
+    { name: '可汗学院', url: 'https://www.khanacademy.org/', mark: 'K' },
+    { name: 'Coursera', url: 'https://www.coursera.org/', mark: 'C' },
+    { name: 'TED', url: 'https://www.ted.com/', mark: 'T' },
+    { name: '维基百科', url: 'https://zh.wikipedia.org/', mark: 'W' }
+  ];
+  var PRIMARY = [
+    { glyph: '✦', cls: 'g-ai', name: 'AI 助手', desc: '对话 · 总结 · 写作', url: 'ouom://app/ai/' },
+    { glyph: '学', cls: 'g-study', name: '学习工作台', desc: '拍题 · 分析 · 复习', url: 'ouom://app/study/' },
+    { glyph: '文', cls: 'g-doc', name: '文档', desc: '写作与 AI 续写', url: 'ouom://app/office/doc/' },
+    { glyph: '表', cls: 'g-sheet', name: '表格', desc: '录入与公式辅助', url: 'ouom://app/office/sheet/' },
+    { glyph: '演', cls: 'g-slide', name: '演示', desc: '幻灯片与大纲', url: 'ouom://app/office/slide/' },
+    { glyph: 'PDF', cls: 'g-pdf', name: 'PDF 查看', desc: '文本层与批注', url: 'ouom://app/office/pdf/' }
+  ];
+  var state = { wallpaper: 1, mode: 'static', custom: '', solid: '#1b355e', sites: DEFAULT_SITES.slice(), dashboard: null };
+
+  document.documentElement.dataset.newpage = PAGE_VERSION;
+
+  function hasBridge() { return !!(window.ouom && window.ouom.browser); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c];
+    });
+  }
+  function toast(msg) {
+    var el = $('#toast'); el.textContent = msg; el.classList.add('show');
+    setTimeout(function () { el.classList.remove('show'); }, 2300);
+  }
+  function loadPrefs() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (!raw) return;
+      var saved = JSON.parse(raw);
+      if (typeof saved.wallpaper === 'number') state.wallpaper = Math.max(0, Math.min(WALLPAPERS - 1, saved.wallpaper));
+      if (saved.mode) state.mode = saved.mode;
+      if (typeof saved.custom === 'string') state.custom = saved.custom;
+      if (typeof saved.solid === 'string') state.solid = saved.solid;
+      if (Array.isArray(saved.sites)) state.sites = saved.sites;
+    } catch (e) { /* 自定义协议下的存储不可用时，仅本次会话生效 */ }
+  }
+  function savePrefs() {
+    try { localStorage.setItem(KEY, JSON.stringify({
+      wallpaper: state.wallpaper, mode: state.mode, custom: state.custom,
+      solid: state.solid, sites: state.sites
+    })); } catch (e) { /* 忽略存储容量或权限限制 */ }
+  }
+  function navigate(url) {
+    if (hasBridge()) {
+      window.ouom.browser.navigate(url).catch(function (e) { toast('导航失败：' + e.message); });
+      return;
+    }
+    // 独立访问 https://apple-pc.github.io/ouom/newpage/ 时按普通网页处理。
+    window.location.href = url;
+  }
+  function openTab(url) {
+    if (hasBridge()) {
+      window.ouom.browser.open(url).catch(function (e) { toast('打开失败：' + e.message); });
+      return;
+    }
+    window.open(url, '_blank', 'noopener');
+  }
+
+  // ---- 壁纸 ----
+  function applyWallpaper() {
+    var el = $('#wallpaper');
+    var index = state.mode === 'daily'
+      ? (new Date().getDate() + new Date().getMonth()) % WALLPAPERS
+      : state.wallpaper;
+    el.className = 'wallpaper wp-' + index;
+    if (state.mode === 'custom' && state.custom) {
+      el.style.backgroundImage = 'url("' + state.custom + '")';
+    } else if (state.mode === 'solid') {
+      el.style.background = state.solid;
+    } else {
+      el.style.backgroundImage = '';
+      el.style.background = '';
+    }
+  }
+  function renderThumbs() {
+    $('#thumbs').innerHTML = '';
+    for (var i = 0; i < WALLPAPERS; i++) {
+      var b = document.createElement('button');
+      b.className = 'thumb wp-' + i + (state.wallpaper === i ? ' selected' : '');
+      b.innerHTML = '<span class="check">✓</span>';
+      b.dataset.index = i;
+      b.onclick = function () {
+        state.wallpaper = parseInt(this.dataset.index, 10);
+        state.mode = 'static';
+        setMode('static'); renderThumbs(); applyWallpaper(); savePrefs();
+      };
+      $('#thumbs').appendChild(b);
+    }
+  }
+  function setMode(mode) {
+    state.mode = mode;
+    $$('#wallpaperTabs button').forEach(function (b) { b.classList.toggle('active', b.dataset.mode === mode); });
+    $('#customArea').style.display = mode === 'custom' ? 'block' : 'none';
+    $('#solidArea').style.display = mode === 'solid' ? 'block' : 'none';
+    $('#thumbs').style.display = mode === 'custom' || mode === 'solid' ? 'none' : 'grid';
+  }
+
+  // ---- 首要能力与常用网址 ----
+  function renderPrimary() {
+    $('#primaryGrid').innerHTML = PRIMARY.map(function (a, i) {
+      return '<button class="primary-card" data-index="' + i + '"><span class="glyph ' + a.cls + '">' + esc(a.glyph) +
+        '</span><span class="name">' + esc(a.name) + '</span><span class="desc">' + esc(a.desc) + '</span></button>';
+    }).join('');
+    $$('#primaryGrid .primary-card').forEach(function (b) {
+      b.onclick = function () { navigate(PRIMARY[parseInt(b.dataset.index, 10)].url); };
+    });
+  }
+  function renderSites() {
+    $('#shortcuts').innerHTML = state.sites.map(function (s, i) {
+      return '<div class="shortcut" data-index="' + i + '"><button class="del" data-del="' + i + '" title="移除">×</button>' +
+        '<div class="mark">' + esc(s.mark || s.name.charAt(0)) + '</div><div class="name">' + esc(s.name) + '</div></div>';
+    }).join('') + '<div class="shortcut" id="plusShortcut"><div class="mark">＋</div><div class="name">添加</div></div>';
+    $$('#shortcuts .shortcut[data-index]').forEach(function (b) {
+      b.onclick = function (e) {
+        if (e.target.dataset && e.target.dataset.del !== undefined) {
+          state.sites.splice(parseInt(e.target.dataset.del, 10), 1);
+          renderSites(); renderSiteList(); savePrefs(); toast('已移除该网址'); return;
+        }
+        navigate(state.sites[parseInt(b.dataset.index, 10)].url);
+      };
+    });
+    $('#plusShortcut').onclick = function () { openSettings('shortcuts'); };
+  }
+  function renderSiteList() {
+    $('#siteList').innerHTML = state.sites.length ? state.sites.map(function (s, i) {
+      return '<div class="item"><span class="grow">' + esc(s.name) + ' · ' + esc(s.url) + '</span>' +
+        '<button data-remove="' + i + '">移除</button></div>';
+    }).join('') : '<div class="hint">暂无自定义网址</div>';
+    $$('#siteList [data-remove]').forEach(function (b) {
+      b.onclick = function () {
+        state.sites.splice(parseInt(b.dataset.remove, 10), 1);
+        renderSiteList(); renderSites(); savePrefs();
+      };
+    });
+  }
+
+  // ---- 数据 ----
+  function renderDashboard(d) {
+    state.dashboard = d || {};
+    var study = d && d.study, ml = d && d.ml;
+    $('#sProblems').textContent = study ? study.totalProblems : '—';
+    $('#sDue').textContent = study ? study.dueCount : '—';
+    $('#sAccuracy').textContent = study ? Math.round((study.accuracy || 0) * 100) + '%' : '—';
+    $('#mCorpus').textContent = ml ? ml.corpusDocuments : '—';
+    $('#mProblems').textContent = ml ? ml.problemDocuments : '—';
+    $('#mSamples').textContent = ml ? ml.intentSamples : '—';
+    $('#mlVersion').textContent = (ml && ml.version) || 'ouom.ml.v1';
+    $('#mAlgorithms').textContent = ml ? (ml.algorithms || []).slice(0, 3).join(' · ') : '模型状态不可用';
+    $('#bTabs').textContent = d ? d.tabCount : '—';
+    $('#bCaps').textContent = d ? d.capabilityCount : '—';
+    $('#bVersion').textContent = (d && d.appVersion) || '—';
+    $('#bBridge').innerHTML = '✓ 已连接 ouom 内核 · <b>system.dashboard</b>';
+    $('#aboutText').innerHTML = 'ouom · observable universe on mac<br>应用版本 ' + esc(d && d.appVersion) +
+      ' · 已注册能力 ' + esc(d && d.capabilityCount) + ' 项<br>新标签页由 apple-pc.github.io/ouom/newpage 托管，离线时自动使用本地内置版本。<br>' +
+      'WebKit 外壳自研 · 原生 Swift · Swift 6 严格并发<br>设备端小模型与学习助手共享同一份可训练状态。';
+    $('#widgetList').innerHTML = [
+      '学习工作台（题库 / 待复习 / 正确率）',
+      '本地小模型（语料 / 题目语料 / 意图样本）',
+      '浏览器状态（标签 / 能力 / 版本）'
+    ].map(function (x) { return '<div class="item"><span class="grow">' + esc(x) + '</span><span>已启用</span></div>'; }).join('');
+  }
+  function refreshDashboard() {
+    if (!window.ouom || !window.ouom.system || !window.ouom.system.dashboard) {
+      $('#bBridge').textContent = '未连接 ouom 内核：请从 ouom 浏览器打开本页以读取本机数据';
+      return Promise.resolve();
+    }
+    return window.ouom.system.dashboard().then(renderDashboard).catch(function (e) {
+      $('#bBridge').textContent = '读取概览失败：' + e.message;
+    });
+  }
+
+  // ---- 时钟 ----
+  function tick() {
+    var now = new Date();
+    var week = ['星期日','星期一','星期二','星期三','星期四','星期五','星期六'];
+    $('#clock').textContent = ('0' + now.getHours()).slice(-2) + ':' + ('0' + now.getMinutes()).slice(-2);
+    $('#date').textContent = (now.getMonth() + 1) + ' 月 ' + now.getDate() + ' 日 · ' + week[now.getDay()];
+  }
+
+  // ---- 设置中心 ----
+  function openSettings(panel) {
+    $('#overlay').hidden = false;
+    setSettingsPanel(panel || 'wallpaper');
+    renderThumbs(); renderSiteList();
+  }
+  function setSettingsPanel(name) {
+    $$('.settings aside button').forEach(function (b) { b.classList.toggle('active', b.dataset.panel === name); });
+    $$('.settings .content section').forEach(function (s) { s.hidden = s.dataset.settings !== name; });
+  }
+
+  function bind() {
+    $('#go').onclick = function () {
+      var v = $('#query').value.trim();
+      if (v) navigate(v);
+    };
+    $('#query').onkeydown = function (e) { if (e.key === 'Enter') $('#go').click(); };
+    $('#refreshBtn').onclick = function () { refreshDashboard(); toast('已刷新概览'); };
+    $('#settingsBtn').onclick = function () { openSettings('wallpaper'); };
+    $('#railSettings').onclick = function () { openSettings('wallpaper'); };
+    $('#closeSettings').onclick = function () { $('#overlay').hidden = true; };
+    $('#overlay').onclick = function (e) { if (e.target === $('#overlay')) $('#overlay').hidden = true; };
+    $('#openStudy').onclick = function () { navigate('ouom://app/study/'); };
+    $('#openAI').onclick = function () { navigate('ouom://app/ai/'); };
+    $('#addShortcut').onclick = function () { openSettings('shortcuts'); };
+
+    $$('.rail button[data-open]').forEach(function (b) {
+      b.onclick = function () {
+        var url = b.dataset.open;
+        if (url === '__history__') { toast('历史与收藏请使用 ⌘Y，或点击工具栏对应按钮'); return; }
+        openTab(url);
+      };
+    });
+    $$('.settings aside button').forEach(function (b) {
+      b.onclick = function () { setSettingsPanel(b.dataset.panel); };
+    });
+    $$('#wallpaperTabs button').forEach(function (b) {
+      b.onclick = function () { setMode(b.dataset.mode); applyWallpaper(); savePrefs(); };
+    });
+    $('#saveSettings').onclick = function () { savePrefs(); $('#overlay').hidden = true; toast('设置已保存'); };
+    $('#chooseImage').onclick = function () {
+      if (!window.ouom || !window.ouom.system) { toast('请从 ouom 浏览器打开以选择本机图片'); return; }
+      window.ouom.system.openFile().then(function (r) {
+        var ext = (r.name || '').toLowerCase();
+        var mime = /\.png/.test(ext) ? 'image/png' : (/\.jpe?g/.test(ext) ? 'image/jpeg' : 'image/png');
+        if (!r.base64) { toast('未能读取图片数据'); return; }
+        state.custom = 'data:' + mime + ';base64,' + r.base64;
+        state.mode = 'custom'; setMode('custom'); applyWallpaper(); savePrefs();
+        toast('已应用自定义壁纸');
+      }).catch(function (e) { toast('读取失败：' + e.message); });
+    };
+    $('#clearImage').onclick = function () {
+      state.custom = ''; state.mode = 'static'; setMode('static'); applyWallpaper(); savePrefs(); toast('已恢复默认壁纸');
+    };
+    $('#applySolid').onclick = function () {
+      var value = $('#solidColor').value.trim();
+      if (!/^#[0-9a-fA-F]{6}$/.test(value)) { toast('请输入 6 位十六进制颜色，例如 #1b355e'); return; }
+      state.solid = value; state.mode = 'solid'; setMode('solid'); applyWallpaper(); savePrefs();
+    };
+    $('#addSite').onclick = function () {
+      var name = $('#siteName').value.trim(), url = $('#siteUrl').value.trim();
+      if (!name || !/^https?:\/\//.test(url)) { toast('请填写名称与以 http(s):// 开头的网址'); return; }
+      state.sites.push({ name: name, url: url, mark: name.charAt(0) });
+      $('#siteName').value = ''; $('#siteUrl').value = '';
+      renderSites(); renderSiteList(); savePrefs(); toast('已添加网址导航');
+    };
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && !$('#overlay').hidden) $('#overlay').hidden = true;
+    });
+  }
+
+  function boot() {
+    loadPrefs();
+    // 新标签页可来自官网远程托管或本地离线回退，在页脚注明当前来源。
+    var footer = $('#footerNote');
+    if (footer) {
+      var remote = window.__ouomNewpageSource === 'remote';
+      footer.textContent = 'ouom · observable universe on mac · 数据保存在本机 · ' + (remote ? '界面远程托管于 apple-pc.github.io/ouom/newpage' : '离线内置版本');
+    }
+    setMode(state.mode);
+    applyWallpaper();
+    renderPrimary();
+    renderSites();
+    renderThumbs();
+    bind();
+    tick(); setInterval(tick, 1000);
+    refreshDashboard();
+    setInterval(refreshDashboard, 60000);
+    window.ouom && window.ouom.on && window.ouom.on('study.didChange', refreshDashboard);
+    window.ouom && window.ouom.on && window.ouom.on('study.didImport', refreshDashboard);
+    if (/[?&]panel=settings/.test(window.location.search)) openSettings('wallpaper');
+  }
+  boot();
+})();
+</script>
+</body>
+</html>

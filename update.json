@@ -1,0 +1,15 @@
+{
+  "version": "0.2.0",
+  "build": 2,
+  "released_at": "2026-12-19",
+  "title": "更精致的界面，更可靠的更新",
+  "notes": [
+    "全新单行顶栏：标签、地址栏与工具按钮合并为一行 48 pt 的紧凑布局，比旧版两层顶栏节省约 35 pt 纵向空间；胶囊地址栏、页面加载进度条与更柔和的窗口底色。",
+    "重新设计新标签页：更克制的玻璃卡片、柔和壁纸与清晰的指标层级；页面改由 apple-pc.github.io/ouom/newpage 远程托管，离线时自动回退本地版本。",
+    "新增「检查更新」：在「设置 → 关于」或应用菜单中从 GitHub Pages 检查新版本，并查看更新说明。",
+    "设置中心视觉升级：彩色侧栏图标、卡片层次与动态版本信息。"
+  ],
+  "download_url": "https://apple-pc.github.io/ouom/download/",
+  "package_url": "https://apple-pc.github.io/ouom/download/ouom-0.2.0.zip",
+  "sha256": "bc90a9483320b6c2f20221c3136bf245563042019b59a29db03c5fdc9c647bf2"
+}

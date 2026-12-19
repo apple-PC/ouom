@@ -39,7 +39,7 @@
       <a class="btn btn-primary" href="download/">免费下载 ouom</a>
       <a class="btn btn-ghost" href="#capabilities">了解全部能力</a>
     </div>
-    <p class="hero-meta">版本 0.1.0 · macOS 15 或更高版本 · Apple Silicon · 无需注册</p>
+    <p class="hero-meta">版本 0.2.0 · macOS 15 或更高版本 · Apple Silicon · 无需注册</p>
 
     <div class="device reveal">
       <div class="device-bar"><i></i><i></i><i></i><span>ouom://app/newtab/</span></div>
@@ -53,7 +53,7 @@
     <div class="section-head reveal">
       <span class="kicker">一个窗口</span>
       <h2>一天的事，从这里开始。</h2>
-      <p>新标签页把「ouom 能力」置于顶部首要位置。六项常用功能一键直达，常用网址、学习进度与本地模型状态集中呈现，全部数据由原生聚合，页面不发起网络请求。</p>
+      <p>新标签页把「ouom 能力」置于顶部首要位置。六项常用功能一键直达，常用网址、学习进度与本地模型状态集中呈现，全部数据由原生聚合；新标签页界面由 apple-pc.github.io/ouom/newpage 托管，离线时自动回退本地内置版本。</p>
     </div>
     <div class="grid grid-3 reveal">
       <div class="card">
@@ -172,9 +172,10 @@
       <tr><th>渲染</th><td>系统 WebKit；自研浏览器外壳、导航、桥接与插件宿主</td></tr>
       <tr><th>本地 AI</th><td>设备端统计式 / 检索式共享小模型（抽取式摘要、意图分类、BM25 问答、写作变换），不是大语言模型</td></tr>
       <tr><th>云端 AI</th><td>可选 OpenAI 兼容后端，需用户自行配置凭据；默认不启用</td></tr>
-      <tr><th>内部页面</th><td>ouom:// 自定义协议，内容安全策略禁止外部连接</td></tr>
+      <tr><th>内部页面</th><td>ouom:// 自定义协议，内容安全策略默认禁止外部连接，仅放行 apple-pc.github.io 以加载新标签页界面</td></tr>
       <tr><th>数据可靠性</th><td>原子写入、上一版本备份、损坏自动恢复、隔离留证、写入诊断</td></tr>
-      <tr><th>回归测试</th><td>37 项单元测试全部通过</td></tr>
+      <tr><th>检查更新</th><td>从 apple-pc.github.io/ouom/update.json 读取最新版本、更新说明与下载地址</td></tr>
+      <tr><th>回归测试</th><td>40 项单元测试全部通过</td></tr>
       <tr><th>许可</th><td>MIT</td></tr>
     </table>
     <p class="note">说明：办公套件为轻量自研编辑器，PDF 为文本层查看器；CloudKit 同步、插件独立沙箱与 GGUF 微调模型尚未启用。上述表述与当前版本实现一致。</p>
@@ -183,7 +184,7 @@
 
 <section class="cta-section">
   <h2>准备好开始了吗？</h2>
-  <p>下载 ouom 0.1.0，无需注册，安装即可使用。</p>
+  <p>下载 ouom 0.2.0，无需注册，安装即可使用。</p>
   <div class="cta-row">
     <a class="btn btn-primary" href="download/">前往下载</a>
     <a class="btn btn-outline" href="https://github.com/apple-PC/ouom">查看源代码</a>
@@ -219,7 +220,7 @@
       <a href="https://github.com/apple-PC/ouom">GitHub</a>
       <a href="#support">支持</a>
     </div>
-    <div>ouom · observable universe on mac · 0.1.0</div>
+    <div>ouom · observable universe on mac · 0.2.0</div>
     <div>由 apple-pc（天天向上）制作 · 采用 MIT 许可发布</div>
   </div>
 </footer>
